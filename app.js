@@ -287,9 +287,33 @@ async function loadGridData() {
     }
 }
 
+let fetchInterval = 5 * 60; // 5 minutes in seconds
+let countdownTimer = fetchInterval;
+
+function updateCountdownDisplay() {
+    const min = Math.floor(countdownTimer / 60);
+    const sec = countdownTimer % 60;
+    const el = document.getElementById("countdown-val");
+    if (el) {
+        el.innerText = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+    }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     loadGridData();
-    setInterval(loadGridData, 5 * 60 * 1000); // Auto-refresh every 5 minutes
+    setInterval(() => {
+        loadGridData();
+        countdownTimer = fetchInterval; // Reset countdown when fetching
+    }, fetchInterval * 1000); // Auto-refresh every 5 minutes
+    
+    // Start countdown
+    updateCountdownDisplay(); // Initial display
+    setInterval(() => {
+        if (countdownTimer > 0) {
+            countdownTimer--;
+        }
+        updateCountdownDisplay();
+    }, 1000);
 });
 
 // Render Historic ranges Breakdown
