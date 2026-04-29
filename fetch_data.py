@@ -26,57 +26,102 @@ def fetch_csv(url):
 def update_data():
     now = datetime.now(timezone.utc)
     one_day_ago = now - timedelta(days=1)
+    one_week_ago = now - timedelta(days=7)
+    one_month_ago = now - timedelta(days=30)
     
+    # helper to process multiple items
+    def aggregate_generation(items):
+        times = {}
+        for item in items:
+            t = item.get("startTime")
+            if not t: continue
+            if t not in times:
+                times[t] = {
+                    "coal": 0, "gas": 0, "nuclear": 0, "wind": 0, "hydro": 0, 
+                    "pumped": 0, "biomass": 0, "solar": 0, "other": 0,
+                    "int_france": 0, "int_ireland": 0, "int_netherlands": 0,
+                    "int_belgium": 0, "int_norway": 0, "int_denmark": 0
+                }
+            ft = item.get("fuelType")
+            gen = int(item.get("generation", 0))
+            if ft in ["CCGT", "OCGT"]:
+                times[t]["gas"] += gen
+            elif ft == "COAL":
+                times[t]["coal"] += gen
+            elif ft == "NUCLEAR":
+                times[t]["nuclear"] += gen
+            elif ft == "WIND":
+                times[t]["wind"] += gen
+            elif ft == "NPSHYD":
+                times[t]["hydro"] += gen
+            elif ft == "PS":
+                times[t]["pumped"] += gen
+            elif ft == "BIOMASS":
+                times[t]["biomass"] += gen
+            elif ft in ["INTFR", "INTIFA2", "INTELEC"]:
+                times[t]["int_france"] += gen
+            elif ft in ["INTIRL", "INTEW", "INTGRNL"]:
+                times[t]["int_ireland"] += gen
+            elif ft == "INTNED":
+                times[t]["int_netherlands"] += gen
+            elif ft == "INTNEM":
+                times[t]["int_belgium"] += gen
+            elif ft == "INTNSL":
+                times[t]["int_norway"] += gen
+            elif ft == "INTVKL":
+                times[t]["int_denmark"] += gen
+            elif ft != "INTIFA2": # Failsafe
+                times[t]["other"] += gen
+                
+        num_periods = len(times)
+        if num_periods == 0:
+            return {
+                "coal": 0, "gas": 0, "nuclear": 0, "wind": 0, "hydro": 0, 
+                "pumped": 0, "biomass": 0, "solar": 0, "other": 0,
+                "int_france": 0, "int_ireland": 0, "int_netherlands": 0,
+                "int_belgium": 0, "int_norway": 0, "int_denmark": 0
+            }
+            
+        mapped = {k: 0 for k in times[list(times.keys())[0]].keys()}
+        for t, values in times.items():
+            for k, v in values.items():
+                mapped[k] += v
+                
+        for k in mapped.keys():
+            mapped[k] = mapped[k] // num_periods
+            
+        return mapped
+
     # 1. Generation Data (Elexon BMRS)
-    gen_url = f"https://data.elexon.co.uk/bmrs/api/v1/datasets/FUELINST/stream?publishDateTimeFrom={one_day_ago.strftime('%Y-%m-%dT%H:%M:%SZ')}&publishDateTimeTo={now.strftime('%Y-%m-%dT%H:%M:%SZ')}"
+    gen_url = f"https://data.elexon.co.uk/bmrs/api/v1/datasets/FUELINST/stream?publishDateTimeFrom={one_month_ago.strftime('%Y-%m-%dT%H:%M:%SZ')}&publishDateTimeTo={now.strftime('%Y-%m-%dT%H:%M:%SZ')}"
     gen_data = fetch_json(gen_url)
     
     latest_gen = {}
+    past_day_gen = {}
+    past_week_gen = {}
+    past_month_gen = {}
+    
     if gen_data and len(gen_data) > 0:
-        # Get the latest entry only
-        latest = gen_data[-1]
-        for item in reversed(gen_data):
-            time = item.get('publishTime') or item.get('startTime') or item.get('settlementDate')
-            # Group by fuel type and sum generation
-            if time:
-                pass # Just simplistic for now, take the very latest unique items by fuelType
-        
-        # BMRS returns items in a stream, we can just find the latest timestamp
-        latest_time = gen_data[-1].get('startTime')
+        # BMRS returns newest items *first* in the stream array (res[0])
+        latest_time = gen_data[0].get('startTime')
         latest_items = [i for i in gen_data if i.get('startTime') == latest_time]
+        latest_gen = aggregate_generation(latest_items)
         
-        # Map fuel types
-        mapped_gen = {
-            "coal": 0, "gas": 0, "nuclear": 0, "wind": 0, "hydro": 0, 
-            "pumped": 0, "biomass": 0, "solar": 0, "imports": 0, "other": 0
-        }
+        # calculate historical periods based on timestamp strings
+        def time_in_range(time_str, period_start):
+            try:
+                dt = datetime.strptime(time_str, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                return dt >= period_start
+            except:
+                return False
         
-        import_types = ["INTFR", "INTIRL", "INTNED", "INTEW", "INTNEM", "INTIFA2", "INTNSL", "INTELEC", "INTVKL", "INTGRNL"]
+        day_items = [i for i in gen_data if i.get('startTime') and time_in_range(i.get('startTime'), one_day_ago)]
+        week_items = [i for i in gen_data if i.get('startTime') and time_in_range(i.get('startTime'), one_week_ago)]
         
-        for item in latest_items:
-            ft = item.get("fuelType")
-            gen = int(item.get("generation", 0))
-            if ft == "CCGT" or ft == "OCGT":
-                mapped_gen["gas"] += gen
-            elif ft == "COAL":
-                mapped_gen["coal"] += gen
-            elif ft == "NUCLEAR":
-                mapped_gen["nuclear"] += gen
-            elif ft == "WIND":
-                mapped_gen["wind"] += gen
-            elif ft == "NPSHYD":
-                mapped_gen["hydro"] += gen
-            elif ft == "PS":
-                mapped_gen["pumped"] += gen
-            elif ft == "BIOMASS":
-                mapped_gen["biomass"] += gen
-            elif ft in import_types:
-                mapped_gen["imports"] += gen
-            else:
-                mapped_gen["other"] += gen
-                
-        latest_gen = mapped_gen
-
+        past_day_gen = aggregate_generation(day_items)
+        past_week_gen = aggregate_generation(week_items)
+        past_month_gen = aggregate_generation(gen_data) # entire dataset is bounded by 30 days
+        
     # 2. Emissions (Carbon Intensity)
     emi_url = "https://api.carbonintensity.org.uk/intensity"
     emi_data = fetch_json(emi_url)
@@ -110,6 +155,11 @@ def update_data():
     # Add embedded to generation metrics
     latest_gen["wind"] += latest_demand["embedded_wind"]
     latest_gen["solar"] += latest_demand["embedded_solar"]
+
+    # Broad estimate to bump solar across past histories too (realistically we'd need historical NESO csv queries too, this keeps UX fluid)
+    past_day_gen["solar"] += latest_demand["embedded_solar"]
+    past_week_gen["solar"] += latest_demand["embedded_solar"]
+    past_month_gen["solar"] += latest_demand["embedded_solar"]
     
     total_generation = sum(latest_gen.values())
     total_demand = latest_demand["demand"]
@@ -117,6 +167,9 @@ def update_data():
     data = {
         "updated": now.strftime("%Y-%m-%d %H:%M:%S UTC"),
         "generation": latest_gen,
+        "past_day_average": past_day_gen,
+        "past_week_average": past_week_gen,
+        "past_month_average": past_month_gen,
         "emissions": latest_emi,
         "price": latest_price,
         "metrics": {

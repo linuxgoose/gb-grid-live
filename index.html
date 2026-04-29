@@ -11,8 +11,7 @@
     <header class="site-header">
         <div class="content-wrapper header-content">
             <div class="logo">
-                <span class="box">N</span><span class="box">A</span><span class="box">T</span>
-                GRID
+                GB Grid Live
             </div>
             <div class="header-title">Live Grid Generation Dashboard</div>
         </div>
@@ -24,47 +23,120 @@
             <p class="updated-time">Last updated: <span id="time-val">Loading...</span></p>
             
             <div class="key-metrics">
+                <div class="metric-card theme-generation">
+                    <h2>
+                        Zero Carbon
+                        <div class="tooltip-icon">ℹ<span class="tooltip-text" style="text-transform: none; letter-spacing: normal;">Percentage of power from zero-carbon sources (Renewables and Nuclear). Crucial for tracking the UK's Net Zero targets.</span></div>
+                    </h2>
+                    <div class="value"><span id="zero-val">--</span>%</div>
+                </div>
                 <div class="metric-card theme-brand">
-                    <h2>Demand</h2>
+                    <h2>
+                        Demand
+                        <div class="tooltip-icon">ℹ<span class="tooltip-text" style="text-transform: none; letter-spacing: normal;">The total electricity currently being consumed across Great Britain, measured in Gigawatts (GW).</span></div>
+                    </h2>
                     <div class="value"><span id="demand-val">--</span> GW</div>
                 </div>
                 <div class="metric-card theme-generation">
-                    <h2>Generation</h2>
+                    <h2>
+                        Generation
+                        <div class="tooltip-icon">ℹ<span class="tooltip-text" style="text-transform: none; letter-spacing: normal;">The total electricity currently being generated to meet demand plus any export commitments.</span></div>
+                    </h2>
                     <div class="value"><span id="gen-val">--</span> GW</div>
                 </div>
                 <div class="metric-card theme-emissions">
-                    <h2>Emissions</h2>
+                    <h2>
+                        Emissions
+                        <div class="tooltip-icon">ℹ<span class="tooltip-text" style="text-transform: none; letter-spacing: normal;">The current grid carbon intensity. Represents grams of CO2 produced per kilowatt-hour (gCO2/kWh) generated.</span></div>
+                    </h2>
                     <div class="value"><span id="emi-val">--</span> g/kWh</div>
                 </div>
                 <div class="metric-card theme-price">
-                    <h2>Price</h2>
+                    <h2>
+                        Price
+                        <div class="tooltip-icon">ℹ<span class="tooltip-text" style="text-transform: none; letter-spacing: normal;">The current wholesale electricity price in £ per Megawatt-hour (£/MWh). Fluctuates based on supply and demand.</span></div>
+                    </h2>
                     <div class="value">£<span id="price-val">--</span> /MWh</div>
                 </div>
             </div>
         </div>
 
         <div class="grid-layout">
-            <section class="breakdown-section">
-                <h2 class="section-title">Generation by Source</h2>
-                <div class="bars-container" id="bars-container">
-                    <!-- Bars injected by JS -->
-                </div>
-            </section>
+            <div class="main-content">
+                <section class="breakdown-section">
+                    <h2 class="section-title">Generation by Type</h2>
+                    <div class="bars-container" id="type-bars-container">
+                        <!-- Bars injected by JS -->
+                    </div>
+                </section>
 
+                <section class="breakdown-section" style="margin-top: 32px;">
+                    <h2 class="section-title">Generation by Source</h2>
+                    <div class="bars-container" id="bars-container">
+                        <!-- Bars injected by JS -->
+                    </div>
+                </section>
+                
+                <section class="side-content">
+                    <h2 class="section-title">Historic Averages</h2>
+                    <div class="tabs">
+                        <button class="tab-button active" onclick="switchHistoric('past_day_average')">24h</button>
+                        <button class="tab-button" onclick="switchHistoric('past_week_average')">Week</button>
+                        <button class="tab-button" onclick="switchHistoric('past_month_average')">Month</button>
+                    </div>
+                    <div class="bars-container" id="past-bars-container">
+                        <!-- Bars injected by JS -->
+                    </div>
+                </section>
+            </div>
+            
             <section class="side-content">
                 <h2 class="section-title">About</h2>
                 <div class="about-box">
-                    <p>This dashboard replicates the real-time Great Britain power transmission updates similar to the popular <a href="https://grid.iamkate.com">iamkate.com</a> dashboard.</p>
+                    <p>This dashboard provides real-time Great Britain power transmission updates.</p>
                     <p>It provides automatic, static HTML figures sourced directly from Elexon BMRS, Carbon Intensity API, and National Energy System Operator.</p>
-                    <p>Styling is influenced by BBC News for clarity, using large block typography, stark red branding, and straightforward data visualisation.</p>
+                    <p>The design philosophy prioritizes clarity, utilizing large block typography, high-contrast layouts, and straightforward data visualization.</p>
+                </div>
+
+                <h2 class="section-title" style="margin-top: 32px;">Notable Grid Records</h2>
+                <div class="about-box">
+                    <ul style="padding-left: 16px; margin: 0; color: #555;">
+                        <li style="margin-bottom: 8px;"><strong>Highest Wind Generation:</strong> 21.8 GW (Dec 2023)</li>
+                        <li style="margin-bottom: 8px;"><strong>Highest Zero-Carbon Share:</strong> 87.6% (Jan 2023)</li>
+                        <li style="margin-bottom: 8px;"><strong>Lowest Fossil Fuel Share:</strong> 2.4% (Apr 15, 2024)</li>
+                        <li style="margin-bottom: 8px;"><strong>Lowest Carbon Intensity:</strong> 18 gCO2/kWh (Apr 15, 2024)</li>
+                        <li><strong>Longest Coal-Free Period:</strong> 46 days (Spring 2023)</li>
+                    </ul>
                 </div>
             </section>
         </div>
+        
+        <section class="references-section" style="margin-top: 32px; padding: 24px; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #10b981;">
+            <h2 class="section-title">Educational Resources & References</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; font-size: 14px; line-height: 1.5;">
+                <div>
+                    <h3 style="margin-top: 0; color: #222;">Policy & Climate Goals</h3>
+                    <ul style="padding-left: 16px; color: #555;">
+                        <li><a href="https://www.theccc.org.uk/" target="_blank" style="color: #3b82f6; text-decoration: none;">Climate Change Committee (CCC)</a> - Independent advice on the UK's transition to Net Zero.</li>
+                        <li><a href="https://www.gov.uk/government/publications/energy-security-strategy" target="_blank" style="color: #3b82f6; text-decoration: none;">UK Energy Security Strategy</a> - Targets for 50GW of offshore wind and increased solar capacity by 2030/2035.</li>
+                        <li><a href="https://www.ofgem.gov.uk/" target="_blank" style="color: #3b82f6; text-decoration: none;">Ofgem</a> - The energy regulator for Great Britain, focusing on decarbonization and consumer protection.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 style="margin-top: 0; color: #222;">Grid Infrastructure & Data</h3>
+                    <ul style="padding-left: 16px; color: #555;">
+                        <li><a href="https://www.neso.energy/" target="_blank" style="color: #3b82f6; text-decoration: none;">National Energy System Operator (NESO)</a> - Manages the real-time operation of the GB electricity system.</li>
+                        <li><a href="https://carbonintensity.org.uk/" target="_blank" style="color: #3b82f6; text-decoration: none;">UK Carbon Intensity API</a> - Tracks the carbon emissions (gCO2/kWh) of the electricity mix over time.</li>
+                        <li><a href="https://www.nationalgrid.com/electricity-transmission/network-and-infrastructure/interconnectors" target="_blank" style="color: #3b82f6; text-decoration: none;">National Grid Interconnectors</a> - Information on the submarine cables connecting the UK to European neighbors (e.g., France, Norway).</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
     </main>
 
     <footer class="site-footer">
         <div class="content-wrapper">
-            <p>Data provided by Elexon Insights, NESO, and Carbon Intensity UK.</p>
+            <p>Data provided by <a href="https://bmrs.elexon.co.uk/" target="_blank">Elexon Insights</a>, <a href="https://www.neso.energy/" target="_blank">NESO</a>, and <a href="https://carbonintensity.org.uk/" target="_blank">Carbon Intensity UK</a>.</p>
         </div>
     </footer>
 

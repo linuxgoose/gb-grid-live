@@ -1,7 +1,7 @@
 body, html {
     margin: 0;
     padding: 0;
-    font-family: ReithSans, Arial, Helvetica, freesans, sans-serif;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background-color: #f6f6f6;
     color: #222;
 }
@@ -13,9 +13,10 @@ body, html {
 }
 
 .site-header {
-    background-color: #B80000;
+    background-color: #0f172a;
     color: white;
     padding: 12px 0;
+    border-bottom: 4px solid #3b82f6;
 }
 
 .header-content {
@@ -25,22 +26,13 @@ body, html {
 }
 
 .logo {
-    font-weight: bold;
+    font-weight: 800;
     font-size: 24px;
+    letter-spacing: -0.5px;
     display: flex;
     align-items: center;
-    gap: 2px;
-}
-
-.logo .box {
-    background: white;
-    color: #B80000;
-    width: 24px;
-    height: 24px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
+    gap: 8px;
+    color: #f8fafc;
 }
 
 .header-title {
@@ -96,10 +88,10 @@ body, html {
     color: #222;
 }
 
-.theme-brand { border-color: #B80000; }
-.theme-generation { border-color: #0b5c19; }
-.theme-emissions { border-color: #000; }
-.theme-price { border-color: #2b60a3; }
+.theme-brand { border-color: #3b82f6; }
+.theme-generation { border-color: #10b981; }
+.theme-emissions { border-color: #64748b; }
+.theme-price { border-color: #f59e0b; }
 
 .grid-layout {
     display: grid;
@@ -115,7 +107,7 @@ body, html {
 .section-title {
     font-size: 24px;
     font-weight: bold;
-    border-bottom: 2px solid #B80000;
+    border-bottom: 2px solid #3b82f6;
     padding-bottom: 8px;
     margin-bottom: 16px;
 }
@@ -124,6 +116,32 @@ body, html {
     display: flex;
     flex-direction: column;
     gap: 12px;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.tab-button {
+    border: none;
+    background: transparent;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    color: #64748b;
+}
+
+.tab-button.active {
+    color: #3b82f6;
+    border-bottom: 2px solid #3b82f6;
+}
+
+.tab-button:hover {
+    color: #1e293b;
 }
 
 .bar-row {
@@ -178,3 +196,62 @@ body, html {
 }
 
 .site-footer a { color: white; text-decoration: underline; }
+
+.tooltip-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: #cbd5e1;
+    color: #475569;
+    font-size: 10px;
+    font-weight: bold;
+    margin-left: 4px;
+    cursor: help;
+    position: relative;
+}
+
+.tooltip-icon:hover {
+    background-color: #3b82f6;
+    color: white;
+}
+
+.tooltip-icon .tooltip-text {
+    visibility: hidden;
+    width: 250px;
+    background-color: #1e293b;
+    color: #fff;
+    text-align: left;
+    border-radius: 6px;
+    padding: 8px 12px;
+    position: absolute;
+    z-index: 100;
+    bottom: 125%;
+    left: 50%;
+    margin-left: -125px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 1.4;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    pointer-events: none;
+}
+
+.tooltip-icon .tooltip-text::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #1e293b transparent transparent transparent;
+}
+
+.tooltip-icon:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}

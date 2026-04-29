@@ -1,0 +1,4 @@
+grid.example.co.uk {
+    root * /opt/gb-grid-live
+    file_server
+}
