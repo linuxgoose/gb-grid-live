@@ -1,0 +1,21 @@
+{
+  "updated": "2026-04-29 19:57:12 UTC",
+  "generation": {
+    "coal": 0,
+    "gas": 3370,
+    "nuclear": 5117,
+    "wind": 10493,
+    "hydro": 688,
+    "pumped": 815,
+    "biomass": 3020,
+    "solar": 0,
+    "imports": 6873,
+    "other": 1296
+  },
+  "emissions": 49,
+  "price": 99.66,
+  "metrics": {
+    "total_generation_mw": 31672,
+    "total_demand_mw": 0
+  }
+}
