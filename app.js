@@ -40,25 +40,25 @@ async function loadGridData() {
 
         const sourceTooltips = {
             "Fossil fuels": "Energy derived from carbon-based sources like coal and natural gas. The UK aims to phase out unabated fossil fuel generation by 2030 to meet net-zero targets (Source: Climate Change Committee).",
-            "Renewables": "Clean energy generated from replenishable resources such as wind, solar, and hydro. Regulated by Ofgem, the UK aims to achieve a decarbonized power sector by 2030.",
-            "Other sources": "Includes nuclear power and biomass. Nuclear provides stable baseload capacity, while biomass (like Drax) is considered dispatchable renewable generation, although debated.",
+            "Renewables": "Clean energy generated from replenishable resources such as wind, solar, and hydro. Regulated by Ofgem, the UK aims to achieve a decarbonized electricity sector by 2030.",
+            "Other sources": "Includes nuclear energy and biomass. Nuclear provides stable baseload capacity, while biomass (like Drax) is considered dispatchable renewable generation, although debated.",
             "Interconnectors": "High-voltage submarine cables linking the UK to European grids (France, Norway, Belgium, etc.), allowing for the import and export of electricity to balance supply and demand (Source: National Grid ESO).",
-            "Storage": "Pumped hydro storage, acting as a giant battery. Water is pumped uphill during low demand and released to generate power during peak times.",
+            "Storage": "Pumped hydro storage, acting as a giant battery. Water is pumped uphill during low demand and released to generate electricity during peak times.",
             "wind": "Onshore and offshore wind farms. The UK is a global leader in offshore wind, with a target of 50GW capacity by 2030 (Source: UK Government Energy Security Strategy).",
-            "gas": "Combined Cycle Gas Turbines (CCGT) and Open Cycle (OCGT). Provide flexible dispatchable power. Expected to transition to abated gas (with Carbon Capture) or hydrogen over time.",
-            "int_france": "IFA and IFA2 interconnectors connecting the UK and French grids, primarily exchanging nuclear-heavy French power.",
+            "gas": "Combined Cycle Gas Turbines (CCGT) and Open Cycle (OCGT). Provide flexible dispatchable electricity. Expected to transition to abated gas (with Carbon Capture) or hydrogen over time.",
+            "int_france": "IFA and IFA2 interconnectors connecting the UK and French grids, primarily exchanging nuclear-heavy French electricity.",
             "int_ireland": "Moyle and EWIC cables connecting to Northern Ireland and the Republic of Ireland.",
             "int_netherlands": "BritNed interconnector to the Netherlands.",
             "int_belgium": "Nemo Link connecting the UK to the Belgian grid.",
             "int_norway": "North Sea Link (NSL), the world's longest subsea interconnector, allowing the UK to tap into Norway's vast hydropower reserves.",
-            "int_denmark": "Viking Link to Denmark, primarily exchanging wind power between the two nations.",
-            "nuclear": "Baseload power providing constant, zero-carbon electricity. New plants like Hinkley Point C are under construction to replace aging fleets.",
+            "int_denmark": "Viking Link to Denmark, primarily exchanging wind generation between the two nations.",
+            "nuclear": "Baseload generation providing constant, zero-carbon electricity. New plants like Hinkley Point C are under construction to replace aging fleets.",
             "biomass": "Burning organic matter, primarily wood pellets. Drax Power Station is a major contributor, though its carbon neutrality is debated by some environmental groups.",
             "solar": "Solar photovoltaics. Rapidly expanding, especially at the grid scale, with targets of 70GW by 2035 (Source: DESNZ).",
             "other": "Miscellaneous generation, often smaller decentralized sources or those not specifically categorized in the BMRS stream.",
             "hydro": "Conventional hydropower generation, primarily located in the Scottish Highlands.",
-            "pumped": "Pumped storage hydroelectricity (like Dinorwig). Absorbs excess grid power to pump water up, releasing it to generate power during spikes in demand.",
-            "coal": "Unabated coal generation. The UK has successfully phased out coal power, with the last plant (Ratcliffe-on-Soar) closing in 2024 to meet climate commitments."
+            "pumped": "Pumped storage hydroelectricity (like Dinorwig). Absorbs excess grid electricity to pump water up, releasing it to generate electricity during spikes in demand.",
+            "coal": "Unabated coal generation. The UK has successfully phased out coal generation, with the last plant (Ratcliffe-on-Soar) closing in 2024 to meet climate commitments."
         };
 
 // Sankey, Scatter, Interconnector logic
