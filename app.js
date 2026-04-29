@@ -8,12 +8,15 @@ async function loadGridData() {
         document.getElementById("time-val").innerText = data.updated;
         document.getElementById("emi-val").innerText = data.emissions;
         document.getElementById("price-val").innerText = data.price;
+        document.getElementById("freq-val").innerText = data.frequency ? data.frequency.toFixed(3) : "50.000";
         
         let totalGenMW = data.metrics.total_generation_mw;
         let totalDemMW = data.metrics.total_demand_mw || totalGenMW; 
         
         document.getElementById("gen-val").innerText = (totalGenMW / 1000).toFixed(1);
-        document.getElementById("demand-val").innerText = (totalDemMW / 1000).toFixed(1);
+        if (document.getElementById("demand-val")) {
+            document.getElementById("demand-val").innerText = (totalDemMW / 1000).toFixed(1);
+        }
 
         // Chart rendering
         const gen = data.generation;

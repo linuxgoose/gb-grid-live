@@ -152,6 +152,18 @@ def update_data():
             except ValueError:
                 pass
                 
+    # 5. Grid Frequency (Elexon)
+    # Get the last 15 minutes of frequency data
+    freq_from = (now - timedelta(minutes=15)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    freq_to = now.strftime('%Y-%m-%dT%H:%M:%SZ')
+    freq_url = f"https://data.elexon.co.uk/bmrs/api/v1/system/frequency/stream?publishDateTimeFrom={freq_from}&publishDateTimeTo={freq_to}"
+    freq_data = fetch_json(freq_url)
+    latest_freq = 50.00
+    if freq_data and len(freq_data) > 0:
+        # Sort by measurementTime descending to get the absolute latest
+        freq_data_sorted = sorted(freq_data, key=lambda x: x.get('measurementTime', ''), reverse=True)
+        latest_freq = freq_data_sorted[0].get("frequency", 50.00)
+
     # Add embedded to generation metrics
     latest_gen["wind"] += latest_demand["embedded_wind"]
     latest_gen["solar"] += latest_demand["embedded_solar"]
@@ -172,6 +184,7 @@ def update_data():
         "past_month_average": past_month_gen,
         "emissions": latest_emi,
         "price": latest_price,
+        "frequency": latest_freq,
         "metrics": {
             "total_generation_mw": total_generation,
             "total_demand_mw": total_demand
