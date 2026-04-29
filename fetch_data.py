@@ -122,19 +122,53 @@ def update_data():
         past_week_gen = aggregate_generation(week_items)
         past_month_gen = aggregate_generation(gen_data) # entire dataset is bounded by 30 days
         
-    # 2. Emissions (Carbon Intensity)
+    # 2. Emissions (Carbon Intensity) - latest and 7 day history
     emi_url = "https://api.carbonintensity.org.uk/intensity"
     emi_data = fetch_json(emi_url)
     latest_emi = 0
     if emi_data and "data" in emi_data and len(emi_data["data"]) > 0:
         latest_emi = emi_data["data"][0]["intensity"]["actual"] or emi_data["data"][0]["intensity"]["forecast"]
 
-    # 3. Price (Elexon Pricing)
-    price_url = f"https://data.elexon.co.uk/bmrs/api/v1/balancing/pricing/market-index?from={one_day_ago.strftime('%Y-%m-%dT%H:%M:%SZ')}&to={now.strftime('%Y-%m-%dT%H:%M:%SZ')}&dataProviders=APXMIDP"
-    price_data = fetch_json(price_url)
+    # 3. Price (Elexon Pricing) - latest and 7 day history
+    # Let's fetch 7 days of price and emissions for the scatter plot
+    scatter_data = []
+    try:
+        # Price API for 7 days
+        week_price_url = f"https://data.elexon.co.uk/bmrs/api/v1/balancing/pricing/market-index?from={one_week_ago.strftime('%Y-%m-%dT%H:%M:%SZ')}&to={now.strftime('%Y-%m-%dT%H:%M:%SZ')}&dataProviders=APXMIDP"
+        week_price_data = fetch_json(week_price_url)
+        
+        # Emissions API for 7 days (the carbon intensity API takes YYYY-MM-DDTHH:MMZ format)
+        week_emi_url = f"https://api.carbonintensity.org.uk/intensity/{one_week_ago.strftime('%Y-%m-%dT%H:%MZ')}/{now.strftime('%Y-%m-%dT%H:%MZ')}"
+        week_emi_data = fetch_json(week_emi_url)
+
+        price_series = {}
+        if week_price_data and "data" in week_price_data:
+            for p in week_price_data["data"]:
+                st = p.get("startTime")
+                if st:
+                    # Use string up to minutes for pairing
+                    t_key = st[:16]
+                    price_series[t_key] = p.get("price")
+        
+        if week_emi_data and "data" in week_emi_data:
+            for e in week_emi_data["data"]:
+                st = e.get("from")
+                if st:
+                    t_key = st[:16]
+                    if t_key in price_series:
+                        intensity = e.get("intensity", {}).get("actual") or e.get("intensity", {}).get("forecast")
+                        if intensity is not None and price_series[t_key] is not None:
+                            scatter_data.append({
+                                "time": st,
+                                "price": price_series[t_key],
+                                "intensity": intensity
+                            })
+    except Exception as e:
+        print("Error fetching scatter data:", e)
+
     latest_price = 0
-    if price_data and "data" in price_data and len(price_data["data"]) > 0:
-        latest_price = price_data["data"][-1].get("price", 0)
+    if week_price_data and "data" in week_price_data and len(week_price_data["data"]) > 0:
+        latest_price = week_price_data["data"][-1].get("price", 0)
 
     # 4. Embedded Wind/Solar (NESO CSV)
     demand_url = "https://api.neso.energy/dataset/7a12172a-939c-404c-b581-a6128b74f588/resource/177f6fa4-ae49-4182-81ea-0c6b35f26ca6/download/demanddataupdate.csv"
@@ -184,6 +218,7 @@ def update_data():
         "past_month_average": past_month_gen,
         "emissions": latest_emi,
         "price": latest_price,
+        "scatter_data": scatter_data,
         "frequency": latest_freq,
         "metrics": {
             "total_generation_mw": total_generation,

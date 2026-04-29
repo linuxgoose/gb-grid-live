@@ -61,11 +61,162 @@ async function loadGridData() {
             "coal": "Unabated coal generation. The UK has successfully phased out coal power, with the last plant (Ratcliffe-on-Soar) closing in 2024 to meet climate commitments."
         };
 
+// Sankey, Scatter, Interconnector logic
+        const renderSankey = () => {
+            const labels = [];
+            const sources = [];
+            const targets = [];
+            const values = [];
+            const colors = [];
+
+            // We construct sankey from gen -> Demand + Exports
+            const genKeys = Object.keys(gen).filter(k => !k.startsWith("int_") || gen[k] >= 0); // only imports or positive gen
+            // Let's add them
+            genKeys.forEach((k) => {
+                if (gen[k] > 0) labels.push(k);
+            });
+            const demandIndex = labels.length;
+            labels.push("Demand");
+
+            // For interconnectors that are exporting (negative)
+            const exports = Object.keys(gen).filter(k => k.startsWith("int_") && gen[k] < 0);
+            exports.forEach(k => labels.push(k + "_export"));
+            
+            labels.forEach((L, i) => {
+                if (i !== demandIndex && !L.endsWith("_export")) {
+                    sources.push(i);
+                    targets.push(demandIndex); // All point to Demand
+                    values.push(gen[L]);
+                    colors.push(sourceColors[L] || "#ccc");
+                }
+            });
+
+            // If we have exports
+            exports.forEach(k => {
+                const eIdx = labels.indexOf(k + "_export");
+                sources.push(demandIndex);
+                targets.push(eIdx);
+                values.push(Math.abs(gen[k]));
+                colors.push("#ff4c4c"); // Red for export flow
+            });
+
+            const sankeyData = {
+                type: "sankey",
+                orientation: "h",
+                node: {
+                    pad: 15,
+                    thickness: 30,
+                    line: { color: "black", width: 0.5 },
+                    label: labels.map(l => l.replace("int_", "").replace("_export", " (Export)").toUpperCase()),
+                },
+                link: {
+                    source: sources,
+                    target: targets,
+                    value: values,
+                    color: colors.map(c => c + "80") // transparent
+                }
+            };
+            Plotly.newPlot('sankey-container', [sankeyData], { margin: { l: 20, r: 20, t: 20, b: 20 }, paper_bgcolor: 'rgba(0,0,0,0)', font: { family: "sans-serif", size: 12 } });
+        };
+
+        const renderScatter = () => {
+            if (!data.scatter_data) return;
+            const x = data.scatter_data.map(d => d.intensity);
+            const y = data.scatter_data.map(d => d.price);
+            
+            const trace1 = {
+                x: x,
+                y: y,
+                mode: 'markers',
+                type: 'scatter',
+                marker: { size: 8, color: '#3b82f6', opacity: 0.6 }
+            };
+
+            Plotly.newPlot('scatter-container', [trace1], {
+                xaxis: { title: 'Carbon Intensity (gCO2/kWh)' },
+                yaxis: { title: 'Price (£/MWh)' },
+                margin: { l: 50, r: 20, t: 30, b: 40 },
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)'
+            });
+        };
+
+        const renderInterconnectors = () => {
+            const intContainer = document.getElementById("interconnector-container");
+            intContainer.innerHTML = "";
+            
+            // Hardcoded estimated intensities
+            const typicalIntensity = {
+                "int_france": { val: 60, desc: "Nuclear dominant" },
+                "int_norway": { val: 30, desc: "Hydro heavily dominant" },
+                "int_belgium": { val: 180, desc: "Mixed (Nuclear, Gas, Wind)" },
+                "int_netherlands": { val: 280, desc: "Fossil + Wind mix" },
+                "int_denmark": { val: 150, desc: "Wind + Fossil mix" },
+                "int_ireland": { val: 350, desc: "High gas/fossil dependence" },
+            };
+
+            const importing = Object.keys(gen).filter(k => k.startsWith("int_") && gen[k] > 0);
+            
+            if (importing.length === 0) {
+                intContainer.innerHTML = "<p>No active imports currently.</p>";
+                return;
+            }
+
+            importing.forEach(k => {
+                const w = gen[k];
+                const info = typicalIntensity[k] || { val: 200, desc: "Unknown mix" };
+                const isClean = info.val < 100;
+                
+                const c = document.createElement("div");
+                c.style.padding = "12px";
+                c.style.marginBottom = "12px";
+                c.style.borderRadius = "8px";
+                c.style.backgroundColor = isClean ? "#e6f8f0" : "#fdf2ed";
+                c.style.borderLeft = `6px solid ${isClean ? "#10b981" : "#f97316"}`;
+
+                const statusColor = isClean ? "#10b981" : "#f97316";
+                const statusText = isClean ? "Low Carbon" : "High Carbon";
+
+                c.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>${k.replace("int_", "").toUpperCase()}</strong> (${(w/1000).toFixed(2)} GW)
+                            <p style="margin: 4px 0 0 0; font-size: 14px; color: #555;">Estimated Carbon Intensity: ${info.val} gCO2/kWh - ${info.desc}</p>
+                        </div>
+                        <div style="font-size: 12px; font-weight: 600; color: white; background-color: ${statusColor}; padding: 4px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;">
+                            ${statusText}
+                        </div>
+                    </div>
+                `;
+                intContainer.appendChild(c);
+            });
+        };
+
+        const sourceColors = {
+            "wind": "#0b5c19",
+            "gas": "#b01212",
+            "int_france": "#2b60a3",
+            "int_ireland": "#3B82F6",
+            "int_netherlands": "#60A5FA",
+            "int_belgium": "#1d4ed8",
+            "int_norway": "#1e3a8a",
+            "int_denmark": "#1e40af",
+            "nuclear": "#eb7113",
+            "biomass": "#609623",
+            "solar": "#ffd500",
+            "other": "#555555",
+            "hydro": "#2a9d8f",
+            "pumped": "#023e8a",
+            "coal": "#000000"
+        };
+        const maxSourceScale = Math.max(...sortedGen.map(item => item.mw)) || 10000;
+
         const renderBars = (containerId, dataArray, scaleMax, colorMap, defaultColor) => {
             const container = document.getElementById(containerId);
+            if (!container) return;
             container.innerHTML = "";
             dataArray.forEach(item => {
-                const pc = ((item.mw / totalGenMW) * 100).toFixed(1);
+                const pc = totalGenMW > 0 ? ((item.mw / totalGenMW) * 100).toFixed(1) : 0;
                 const gw = (item.mw / 1000).toFixed(2);
                 const barWidth = (item.mw / scaleMax) * 100;
                 const color = colorMap[item.source] || defaultColor;
@@ -112,26 +263,6 @@ async function loadGridData() {
         };
         const maxTypeScale = Math.max(...sortedTypes.map(item => item.mw)) || 10000;
         renderBars("type-bars-container", sortedTypes, maxTypeScale, typeColors, "#555");
-
-        // Render Source Breakdown
-        const sourceColors = {
-            "wind": "#0b5c19",
-            "gas": "#b01212",
-            "int_france": "#2b60a3",
-            "int_ireland": "#3B82F6",
-            "int_netherlands": "#60A5FA",
-            "int_belgium": "#1d4ed8",
-            "int_norway": "#1e3a8a",
-            "int_denmark": "#1e40af",
-            "nuclear": "#eb7113",
-            "biomass": "#609623",
-            "solar": "#ffd500",
-            "other": "#555555",
-            "hydro": "#2a9d8f",
-            "pumped": "#023e8a",
-            "coal": "#000000"
-        };
-        const maxSourceScale = Math.max(...sortedGen.map(item => item.mw)) || 10000;
         renderBars("bars-container", sortedGen, maxSourceScale, sourceColors, "#777");
 
         window.currentData = data;
@@ -139,9 +270,13 @@ async function loadGridData() {
         window.sourceTooltips = sourceTooltips;
         window.maxSourceScale = maxSourceScale;
 
+        if (document.getElementById("sankey-container")) renderSankey();
+        if (document.getElementById("scatter-container")) renderScatter();
+        if (document.getElementById("interconnector-container")) renderInterconnectors();
+
         // Init the historic breakdown
         if (data.past_day_average) {
-            const activeTab = document.querySelector('.tab-button.active');
+            const activeTab = document.querySelector('button[onclick^="switchHistoric"].active');
             const activePeriod = activeTab ? activeTab.getAttribute('onclick').match(/'([^']+)'/)[1] : 'past_day_average';
             window.switchHistoric(activePeriod);
         }
@@ -162,7 +297,7 @@ window.switchHistoric = function(period) {
     if (!window.currentData || !window.currentData[period]) return;
     
     // Updates UI tabs
-    document.querySelectorAll('.tab-button').forEach(btn => {
+    document.querySelectorAll('button[onclick^="switchHistoric"]').forEach(btn => {
         if(btn.getAttribute('onclick').includes(period)) {
             btn.classList.add("active");
         } else {
@@ -179,6 +314,7 @@ window.switchHistoric = function(period) {
     sortedPast.sort((a, b) => b.mw - a.mw);
     
     const pastContainer = document.getElementById("past-bars-container");
+    if (!pastContainer) return;
     pastContainer.innerHTML = "";
     sortedPast.forEach(item => {
         const pc = pastTotalMW > 0 ? ((item.mw / pastTotalMW) * 100).toFixed(1) : 0;
@@ -210,4 +346,14 @@ window.switchHistoric = function(period) {
         `;
         pastContainer.appendChild(row);
     });
+};
+
+window.switchView = function(viewId) {
+    document.getElementById("bars-view").style.display = "none";
+    document.getElementById("sankey-view").style.display = "none";
+    document.getElementById("tab-bars-view").classList.remove("active");
+    document.getElementById("tab-sankey-view").classList.remove("active");
+
+    document.getElementById(viewId).style.display = "block";
+    document.getElementById("tab-" + viewId).classList.add("active");
 };
