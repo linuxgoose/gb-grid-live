@@ -210,6 +210,44 @@ def update_data():
     total_generation = sum(latest_gen.values())
     total_demand = latest_demand["demand"]
 
+    # --- Update Notable Records dynamically ---
+    records = {
+        "highest_wind_gw": {"value": 21.8, "date": "Dec 2023"},
+        "highest_zero_carbon_pc": {"value": 87.6, "date": "Jan 2023"},
+        "lowest_fossil_fuel_pc": {"value": 2.4, "date": "Apr 15, 2024"},
+        "lowest_carbon_intensity": {"value": 18, "date": "Apr 15, 2024"},
+        "longest_coal_free_days": {"value": 46, "date": "Spring 2023"}
+    }
+    
+    try:
+        if os.path.exists("data.json"):
+            with open("data.json", "r") as f:
+                old_data = json.load(f)
+                if "records" in old_data:
+                    records = old_data["records"]
+    except Exception as e:
+        print("Could not load existing records:", e)
+
+    current_date_str = now.strftime("%b %Y")
+    
+    current_wind_gw = latest_gen.get("wind", 0) / 1000
+    if current_wind_gw > records["highest_wind_gw"]["value"]:
+        records["highest_wind_gw"] = {"value": round(current_wind_gw, 1), "date": current_date_str}
+
+    if total_generation > 0:
+        zero_carbon_mw = sum([latest_gen.get(k, 0) for k in ["wind", "solar", "hydro", "nuclear"]])
+        current_zero_carbon_pc = (zero_carbon_mw / total_generation) * 100
+        if current_zero_carbon_pc > records["highest_zero_carbon_pc"]["value"]:
+            records["highest_zero_carbon_pc"] = {"value": round(current_zero_carbon_pc, 1), "date": current_date_str}
+            
+        fossil_mw = sum([latest_gen.get(k, 0) for k in ["gas", "coal"]])
+        current_fossil_pc = (fossil_mw / total_generation) * 100
+        if current_fossil_pc < records["lowest_fossil_fuel_pc"]["value"]:
+            records["lowest_fossil_fuel_pc"] = {"value": round(current_fossil_pc, 1), "date": current_date_str}
+
+    if latest_emi > 0 and latest_emi < records["lowest_carbon_intensity"]["value"]:
+        records["lowest_carbon_intensity"] = {"value": latest_emi, "date": current_date_str}
+
     data = {
         "updated": now.strftime("%Y-%m-%d %H:%M:%S UTC"),
         "generation": latest_gen,
@@ -223,7 +261,8 @@ def update_data():
         "metrics": {
             "total_generation_mw": total_generation,
             "total_demand_mw": total_demand
-        }
+        },
+        "records": records
     }
     
     with open("data.json", "w") as f:

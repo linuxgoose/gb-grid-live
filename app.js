@@ -18,6 +18,20 @@ async function loadGridData() {
             document.getElementById("demand-val").innerText = (totalDemMW / 1000).toFixed(1);
         }
 
+        // Update Notable Records
+        if (data.records) {
+            const recordsList = document.getElementById("notable-records-list");
+            if (recordsList) {
+                recordsList.innerHTML = `
+                    <li style="margin-bottom: 8px;"><strong>Highest Wind Generation:</strong> ${data.records.highest_wind_gw.value} GW (${data.records.highest_wind_gw.date})</li>
+                    <li style="margin-bottom: 8px;"><strong>Highest Zero-Carbon Share:</strong> ${data.records.highest_zero_carbon_pc.value}% (${data.records.highest_zero_carbon_pc.date})</li>
+                    <li style="margin-bottom: 8px;"><strong>Lowest Fossil Fuel Share:</strong> ${data.records.lowest_fossil_fuel_pc.value}% (${data.records.lowest_fossil_fuel_pc.date})</li>
+                    <li style="margin-bottom: 8px;"><strong>Lowest Carbon Intensity:</strong> ${data.records.lowest_carbon_intensity.value} gCO2/kWh (${data.records.lowest_carbon_intensity.date})</li>
+                    <li><strong>Longest Coal-Free Period:</strong> ${data.records.longest_coal_free_days.value} days (${data.records.longest_coal_free_days.date})</li>
+                `;
+            }
+        }
+
         // Chart rendering
         const gen = data.generation;
 
