@@ -220,7 +220,8 @@ body, html {
 
 .tooltip-icon .tooltip-text {
     visibility: hidden;
-    width: 250px;
+    width: max-content;
+    max-width: 250px;
     background-color: #1e293b;
     color: #fff;
     text-align: left;
@@ -229,8 +230,8 @@ body, html {
     position: absolute;
     z-index: 100;
     bottom: 125%;
-    left: 50%;
-    margin-left: -125px;
+    left: 0;
+    margin-left: -20px;
     opacity: 0;
     transition: opacity 0.2s;
     font-size: 12px;
@@ -244,8 +245,8 @@ body, html {
     content: "";
     position: absolute;
     top: 100%;
-    left: 50%;
-    margin-left: -5px;
+    left: 20px;
+    margin-left: 0;
     border-width: 5px;
     border-style: solid;
     border-color: #1e293b transparent transparent transparent;
@@ -258,11 +259,6 @@ body, html {
 
 @media (max-width: 768px) {
     .tooltip-icon .tooltip-text {
-        width: 200px;
-        left: 0;
-        margin-left: -50px;
-    }
-    .tooltip-icon .tooltip-text::after {
-        left: 50px;
+        max-width: 220px;
     }
 }
