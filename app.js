@@ -362,16 +362,15 @@ function updateCountdownDisplay() {
 
 document.addEventListener("DOMContentLoaded", () => {
     loadGridData();
-    setInterval(() => {
-        loadGridData();
-        countdownTimer = fetchInterval; // Reset countdown when fetching
-    }, fetchInterval * 1000); // Auto-refresh every 5 minutes
     
     // Start countdown
     updateCountdownDisplay(); // Initial display
     setInterval(() => {
         if (countdownTimer > 0) {
             countdownTimer--;
+        } else {
+            loadGridData();
+            countdownTimer = fetchInterval; // Reset countdown when fetching
         }
         updateCountdownDisplay();
     }, 1000);
