@@ -41,7 +41,7 @@ sudo caddy reload --config /etc/caddy/Caddyfile
 
 ### 2. Update Automation (Cron)
 
-Set up a cron job on the Ubuntu server so that fresh grid data is downloaded every 10 minutes.
+Set up a cron job on the Ubuntu server so that fresh grid data is downloaded every 5 minutes.
 
 ```bash
 crontab -e
@@ -49,7 +49,7 @@ crontab -e
 Add the following line (adjusting paths to match your deployment directory):
 
 ```cron
-*/10 * * * * cd /opt/gb-grid-live && python3 fetch_data.py > /dev/null 2>&1
+*/5 * * * * cd /opt/gb-grid-live && python3 fetch_data.py > /dev/null 2>&1
 ```
 
 ### 3. GitHub Actions Continuous Deployment
