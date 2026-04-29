@@ -255,3 +255,14 @@ body, html {
     visibility: visible;
     opacity: 1;
 }
+
+@media (max-width: 768px) {
+    .tooltip-icon .tooltip-text {
+        width: 200px;
+        left: 0;
+        margin-left: -50px;
+    }
+    .tooltip-icon .tooltip-text::after {
+        left: 50px;
+    }
+}
