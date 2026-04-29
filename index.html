@@ -76,6 +76,7 @@
                 <div class="tabs" style="margin-bottom: 24px;">
                     <button class="tab-button active" onclick="switchView('bars-view')" id="tab-bars-view">Generation Bars</button>
                     <button class="tab-button" onclick="switchView('sankey-view')" id="tab-sankey-view">Energy Flow & Data</button>
+                    <button class="tab-button" onclick="switchView('insights-view')" id="tab-insights-view">Actionable Insights</button>
                 </div>
 
                 <div id="bars-view">
@@ -113,6 +114,16 @@
                         <h2 class="section-title">Interconnector "Health" (Current Imports)</h2>
                         <div id="interconnector-container">
                             <!-- Interconnector data injected by JS -->
+                        </div>
+                    </section>
+                </div>
+
+                <div id="insights-view" style="display: none;">
+                    <section class="breakdown-section">
+                        <h2 class="section-title">"Should I...?" Advisor</h2>
+                        <p style="color: #666; margin-bottom: 24px;">Actionable recommendations based on live carbon intensity and pricing.</p>
+                        <div id="advisor-container" style="display: flex; flex-direction: column; gap: 16px;">
+                            <!-- Injected by JS -->
                         </div>
                     </section>
                 </div>

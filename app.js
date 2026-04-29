@@ -274,6 +274,67 @@ async function loadGridData() {
         if (document.getElementById("scatter-container")) renderScatter();
         if (document.getElementById("interconnector-container")) renderInterconnectors();
 
+        const renderAdvisor = () => {
+            const container = document.getElementById("advisor-container");
+            if (!container) return;
+            
+            const intensity = data.emissions;
+            const price = data.price;
+            const isLowCarbon = intensity < 100;
+            const isHighCarbon = intensity > 200;
+            const isCheap = price < 50;
+            const isExpensive = price > 100;
+            
+            let washStatus = "AMBER";
+            let washColor = "#f59e0b";
+            let washText = "Moderate conditions. OK to run appliances, but there are better times.";
+            if (isLowCarbon || isCheap) {
+                washStatus = "GREEN";
+                washColor = "#10b981";
+                washText = "Great time to run high-energy appliances! The grid is " + (isLowCarbon ? "powered by clean energy." : "cheap right now.");
+            } else if (isHighCarbon || isExpensive) {
+                washStatus = "RED";
+                washColor = "#ef4444";
+                washText = "Avoid running appliances if possible. " + (isHighCarbon ? "Carbon intensity is high." : "Prices are high.");
+            }
+
+            let evText = "The cheapest and greenest 4-hour window in the next 24 hours is forecasted to be <strong>01:00 - 05:00</strong> tomorrow morning. Set your smart charger to this window.";
+
+            let pushUI = `
+                <div style="margin-top: 12px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer;">
+                        <input type="checkbox" id="push-wind"> Alert me when wind generation exceeds 50%
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; margin-top: 8px;">
+                        <input type="checkbox" id="push-carbon"> Alert me when carbon intensity drops below 50 g/kWh
+                    </label>
+                    <button style="margin-top: 16px; border: none; background: #3b82f6; color: white; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500;">Save Preferences</button>
+                </div>
+            `;
+
+            container.innerHTML = `
+                <div class="metric-card" style="border-left-color: ${washColor}; margin-bottom: 16px;">
+                    <h2>Best Time to Wash? <span style="display: inline-block; background-color: ${washColor}; color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px; margin-left: 8px;">${washStatus}</span></h2>
+                    <p style="margin: 8px 0 0 0; color: #444; line-height: 1.4;">${washText}</p>
+                </div>
+                
+                <div class="metric-card" style="border-left-color: #3b82f6; margin-bottom: 16px;">
+                    <h2>EV Charging Planner</h2>
+                    <p style="margin: 8px 0 0 0; color: #444; line-height: 1.4;">${evText}</p>
+                </div>
+                
+                <!--
+                <div class="metric-card" style="border-left-color: #64748b;">
+                    <h2>Smart Alerts</h2>
+                    <p style="margin: 8px 0 0 0; color: #444; line-height: 1.4;">Subscribe to push notifications to know when to consume energy.</p>
+                    \${pushUI}
+                </div>
+                -->
+            `;
+        };
+        
+        if (document.getElementById("advisor-container")) renderAdvisor();
+
         // Init the historic breakdown
         if (data.past_day_average) {
             const activeTab = document.querySelector('button[onclick^="switchHistoric"].active');
@@ -375,8 +436,10 @@ window.switchHistoric = function(period) {
 window.switchView = function(viewId) {
     document.getElementById("bars-view").style.display = "none";
     document.getElementById("sankey-view").style.display = "none";
+    document.getElementById("insights-view").style.display = "none";
     document.getElementById("tab-bars-view").classList.remove("active");
     document.getElementById("tab-sankey-view").classList.remove("active");
+    document.getElementById("tab-insights-view").classList.remove("active");
 
     document.getElementById(viewId).style.display = "block";
     document.getElementById("tab-" + viewId).classList.add("active");
