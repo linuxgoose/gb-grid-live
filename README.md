@@ -2,10 +2,17 @@
 
 A fast, static dashboard providing real-time and historical generation data for the UK National Grid. Inspired by [iamkate.com](https://grid.iamkate.com), with accurate historic aggregation and discrete interconnector flows.
 
+## Features
+- **Real-Time Data**: Live breakdown of the current GB power generation mix.
+- **Key Metrics**: Quick stats for Zero Carbon generation, Carbon Intensity, Grid Cost, Frequency, Grid Demand, and Grid Generation.
+- **Visualisations**: High-level and detailed generation pie/doughnut charts, a Sankey diagram showing energy flow, and a continuous 7-day Carbon vs Cost line chart.
+- **Historic Averages**: Easy switching between 24h, Week, and Month historic generation averages.
+- **Interconnectors**: Deep dive into individual interconnector "Health" showing specific current import/export levels.
+
 ## Architecture
 
 This project is designed to be extremely lightweight, utilizing a headless static architecture.
-- **Frontend**: Vanilla HTML (`index.html`), CSS (`style.css`), and JavaScript (`app.js`).
+- **Frontend**: Vanilla HTML (`index.html`), CSS (`style.css`), JavaScript (`app.js`), driven by [Plotly.js](https://plotly.com/javascript/) for interactive charts and graphs.
 - **Data aggregation**: A Python script (`fetch_data.py`) queries the Elexon BMRS, National Energy System Operator (NESO) carbon intensity, and generation pricing APIs. It aggregates and buckets the feeds into accurate snapshot figures and computes historical averages (24h, Week, Month) saving them to `data.json`.
 
 ## Local Development
