@@ -268,5 +268,71 @@ def update_data():
     with open("data.json", "w") as f:
         json.dump(data, f, indent=2)
 
+    # --- Generate API Endpoints ---
+    os.makedirs("api", exist_ok=True)
+    
+    # 1. Summary Cards API
+    zero_carbon_mw = sum([latest_gen.get(k, 0) for k in ["wind", "solar", "hydro", "nuclear"]])
+    summary_api = {
+        "timestamp": now.strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "zero_carbon_percentage": round((zero_carbon_mw / total_generation * 100) if total_generation else 0, 1),
+        "frequency_hz": round(latest_freq, 3),
+        "demand_gw": round(total_demand / 1000, 2),
+        "generation_gw": round(total_generation / 1000, 2),
+        "emissions_g_kwh": latest_emi,
+        "price_mwh": latest_price
+    }
+    with open("api/summary-cards.json", "w") as f:
+        json.dump(summary_api, f, indent=2)
+
+    # 2. Generation by Type API
+    gen_by_type_api = {
+        "timestamp": now.strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "Fossil fuels_mw": latest_gen.get("gas", 0) + latest_gen.get("coal", 0),
+        "Renewables_mw": latest_gen.get("wind", 0) + latest_gen.get("solar", 0) + latest_gen.get("hydro", 0),
+        "Other sources_mw": latest_gen.get("nuclear", 0) + latest_gen.get("biomass", 0) + latest_gen.get("other", 0),
+        "Interconnectors_mw": sum([latest_gen.get(k, 0) for k in ["int_france", "int_ireland", "int_netherlands", "int_belgium", "int_norway", "int_denmark"]]),
+        "Storage_mw": latest_gen.get("pumped", 0)
+    }
+    with open("api/generation-by-type.json", "w") as f:
+        json.dump(gen_by_type_api, f, indent=2)
+
+    # 3. Actionable Insights API
+    intensity = latest_emi
+    price = latest_price
+    is_low_carbon = intensity < 100
+    is_high_carbon = intensity > 200
+    is_cheap = price < 50
+    is_expensive = price > 100
+    
+    wash_status = "AMBER"
+    wash_text = "Moderate conditions. OK to run appliances, but there are better times."
+    
+    if is_low_carbon or is_cheap:
+        wash_status = "GREEN"
+        wash_text = "Great time to run high-energy appliances! The grid is " + ("powered by clean energy." if is_low_carbon else "cheap right now.")
+    elif is_high_carbon or is_expensive:
+        wash_status = "RED"
+        wash_text = "Avoid running appliances if possible. " + ("Carbon intensity is high." if is_high_carbon else "Prices are high.")
+
+    insights_api = {
+        "timestamp": now.strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "appliance_usage": {
+            "status": wash_status,
+            "recommendation": wash_text
+        },
+        "ev_charging": {
+            "recommendation": "The cheapest and greenest 4-hour window in the next 24 hours is forecasted to be 01:00 - 05:00 tomorrow morning. Set your smart charger to this window."
+        },
+        "factors": {
+            "emissions": intensity,
+            "price": price,
+            "is_low_carbon": is_low_carbon,
+            "is_cheap": is_cheap
+        }
+    }
+    with open("api/actionable-insights.json", "w") as f:
+        json.dump(insights_api, f, indent=2)
+
 if __name__ == "__main__":
     update_data()

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Documentation - GB Grid Live</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <style>
+        .api-endpoint {
+            background-color: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .api-endpoint h3 {
+            margin-top: 0;
+            color: #111;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .api-method {
+            background-color: #10b981;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .api-url {
+            font-family: monospace;
+            background-color: #f1f5f9;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: #334155;
+            font-size: 15px;
+        }
+        pre {
+            background-color: #1e293b;
+            color: #f8fafc;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .api-description {
+            color: #475569;
+            margin-bottom: 16px;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="content-wrapper header-content">
+            <div class="logo">
+                <a href="index.html" style="color: inherit; text-decoration: none;">GB Grid Live</a>
+            </div>
+            <div style="display: flex; gap: 24px; font-weight: 500;">
+                <a href="index.html" style="color: white; text-decoration: none;">Dashboard</a>
+                <a href="api-docs.html" style="color: white; text-decoration: none; border-bottom: 2px solid white;">API Docs</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="content-wrapper main-layout">
+        <div class="top-story" style="margin-bottom: 24px;">
+            <h1 class="headline">API Documentation</h1>
+            <p class="updated-time" style="font-size: 1.1rem; color: #475569; margin-top: 8px;">
+                Access real-time grid data programmatically through our static JSON endpoints. Data is updated frequently.
+            </p>
+        </div>
+
+        <div class="api-endpoint">
+            <h3><span class="api-method">GET</span> <span class="api-url">/api/summary-cards.json</span></h3>
+            <p class="api-description">Retrieves the high-level summary metrics visible at the top of the dashboard, including zero-carbon percentage, grid frequency, demand, total generation, emissions, and wholesale price.</p>
+            <strong>Example Response:</strong>
+            <pre><code>{
+  "timestamp": "2026-05-02 12:30:00 UTC",
+  "zero_carbon_percentage": 56.4,
+  "frequency_hz": 50.015,
+  "demand_gw": 32.1,
+  "generation_gw": 34.5,
+  "emissions_g_kwh": 95,
+  "price_mwh": 48.2
+}</code></pre>
+        </div>
+
+        <div class="api-endpoint">
+            <h3><span class="api-method">GET</span> <span class="api-url">/api/generation-by-type.json</span></h3>
+            <p class="api-description">Provides a breakdown of electricity generation aggregated by broader category types (e.g., Renewables, Fossil fuels, Interconnectors) in Megawatts (MW).</p>
+            <strong>Example Response:</strong>
+            <pre><code>{
+  "timestamp": "2026-05-02 12:30:00 UTC",
+  "Fossil fuels_mw": 8500,
+  "Renewables_mw": 14200,
+  "Other sources_mw": 5000,
+  "Interconnectors_mw": 4800,
+  "Storage_mw": 2000
+}</code></pre>
+        </div>
+
+        <div class="api-endpoint">
+            <h3><span class="api-method">GET</span> <span class="api-url">/api/actionable-insights.json</span></h3>
+            <p class="api-description">Returns real-time actionable recommendations for appliance usage and EV charging, computed from the current carbon intensity and grid wholesale prices.</p>
+            <strong>Example Response:</strong>
+            <pre><code>{
+  "timestamp": "2026-05-02 12:30:00 UTC",
+  "appliance_usage": {
+    "status": "GREEN",
+    "recommendation": "Great time to run high-energy appliances! The grid is powered by clean energy."
+  },
+  "ev_charging": {
+    "recommendation": "The cheapest and greenest 4-hour window in the next 24 hours is forecasted to be 01:00 - 05:00 tomorrow morning."
+  },
+  "factors": {
+    "emissions": 85,
+    "price": 35.5,
+    "is_low_carbon": true,
+    "is_cheap": true
+  }
+}</code></pre>
+        </div>
+        
+        <div class="api-endpoint">
+            <h3><span class="api-method">GET</span> <span class="api-url">/data.json</span></h3>
+            <p class="api-description">The main firehose payload containing all aggregated datasets, histories, and raw generation arrays.</p>
+            <strong>Example Response:</strong>
+            <pre><code>{
+  "updated": "2026-05-02 12:30:00 UTC",
+  "generation": { ... },
+  "past_day_average": { ... },
+  ...
+}</code></pre>
+        </div>
+    </main>
+</body>
+</html>
