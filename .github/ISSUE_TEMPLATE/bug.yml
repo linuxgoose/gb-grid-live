@@ -1,0 +1,11 @@
+name: Bug
+description: Something looks wrong on the site or in the data
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong
+      description: Page or file, what you saw, what you expected, and roughly when (UTC).
+    validations:
+      required: true

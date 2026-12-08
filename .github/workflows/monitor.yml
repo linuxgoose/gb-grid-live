@@ -1,0 +1,23 @@
+name: Monitor live site
+
+# Hourly check that the publish workflow is keeping the data fresh and nothing private is being served.
+# A failure emails the repository owner (GitHub's default notification for failed scheduled runs).
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: scripts/check-live.sh "$SITE_URL"

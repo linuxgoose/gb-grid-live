@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.plot.ly; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Documentation - GB Grid Live</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2310b981' d='M17 8C8 10 5.9 16.17 5.9 21.5C5.9 16.17 6 10 10 6C14 2 20 2 22 2C22 5 21 11 17 8Z'/></svg>">
+    <style>
+        .api-endpoint {
+            background-color: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .api-endpoint h3 {
+            margin-top: 0;
+            color: #111;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .api-method {
+            background-color: #10b981;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .api-url {
+            font-family: monospace;
+            background-color: #f1f5f9;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: #334155;
+            font-size: 15px;
+        }
+        pre {
+            background-color: #1e293b;
+            color: #f8fafc;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .api-description {
+            color: #475569;
+            margin-bottom: 16px;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="content-wrapper header-content">
+            <div class="logo"><a href="index.html">GB Grid Live</a></div>
+            <nav class="site-nav" aria-label="Main">
+                <a href="index.html">Great Britain</a>
+                <a href="canada.html">Canada</a>
+                <a href="api-docs.html" aria-current="page">Open data &amp; API</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="content-wrapper main-layout">
+        <div class="top-story" style="margin-bottom: 24px;">
+            <h1 class="headline">Open Data &amp; API</h1>
+            <p class="updated-time" style="font-size: 1.1rem; color: #475569; margin-top: 8px;">
+                Everything on this site is published as static JSON and CSV files, free to use without a key.
+                Cross-origin requests are allowed, and the files update every few minutes.
+            </p>
+            <p class="muted"><a href="api/index.json">/api/index.json</a> lists every file with its update interval and sources. Times are UTC (ISO 8601) unless a field says otherwise. Power is in MW unless the field name says GW.</p>
+        </div>
+
+        <h2 class="section-title">Great Britain</h2>
+
+        <div class="api-endpoint">
+            <h3><span class="api-method">GET</span> <span class="api-url">/api/summary-cards.json</span></h3>
+            <p class="api-description">The headline figures: zero-carbon share, frequency, demand, generation, carbon intensity and wholesale price. Fields are <code>null</code> when their source is unavailable.</p>
+            <pre><code>{
+  "timestamp": "2026-12-08 20:45:22 UTC",
+  "zero_carbon_percentage": 56.0,
+  "frequency_hz": 50.073,
+  "demand_gw": 38.57,
+  "generation_gw": 38.19,
+  "emissions_g_kwh": 181,
+  "price_mwh": 174.69
+}</code></pre>
+        </div>
+
+        <div class="api-endpoint">
+            <h3><span class="api-method">GET</span> <span class="api-url">/api/generation-mix.json</span> <span class="api-url">.csv</span></h3>
+            <p class="api-description">The latest generation by source in MW, including local (embedded) wind and solar. Interconnectors are positive when importing and negative when exporting.</p>
+        </div>
+
+        <div class="api-endpoint">
+            <h3><span class="api-method">GET</span> <span class="api-url">/api/generation-by-type.json</span></h3>
+            <p class="api-description">Generation grouped into fossil fuels, renewables, other sources, interconnectors and storage, in MW.</p>
+        </div>
+
+        <div class="api-endpoint">
+            <h3><span class="api-method">GET</span> <span class="api-url">/api/generation-24h.json</span> <span class="api-url">.csv</span></h3>
+            <p class="api-description">Half-hourly generation by source for the last 24 hours. Each row's <code>time</code> is the start of its half-hour.</p>
+        </div>
+
+        <div class="api-endpoint">
+            <h3><span class="api-method">GET</span> <span class="api-url">/api/carbon-forecast.json</span> <span class="api-url">.csv</span></h3>
+            <p class="api-description">NESO's half-hourly carbon intensity forecast for the next 48 hours, plus the lowest-carbon 1, 2 and 4-hour windows starting in the next 24 hours.</p>
+            <pre><code>{
+  "best_windows": [
+    { "hours": 4, "from": "2026-12-09T02:30:00Z", "to": "2026-12-09T06:30:00Z", "avg_intensity": 88 }
+  ],
+  "forecast": [
+    { "from": "2026-12-08T20:30:00Z", "to": "2026-12-08T21:00:00Z", "intensity": 150, "index": "moderate" }
+  ]
+}</code></pre>
+        </div>
+
+        <div class="api-endpoint">
+            <h3><span class="api-method">GET</span> <span class="api-url">/api/regional-intensity.json</span> <span class="api-url">.csv</span></h3>
+            <p class="api-description">Carbon intensity and generation mix (percentages) for the 14 distribution network regions, England, Scotland, Wales and GB, for the current half-hour.</p>
+        </div>
+
+        <div class="api-endpoint">
+            <h3><span class="api-method">GET</span> <span class="api-url">/api/actionable-insights.json</span></h3>
+            <p class="api-description">Whether now is a good time to run appliances, and the best EV charging window from the carbon forecast.</p>
+            <pre><code>{
+  "appliance_usage": { "status": "RED", "recommendation": "Put off high-energy appliances if you can. Prices are high." },
+  "ev_charging": {
+    "recommendation": "The lowest-carbon 4-hour window in the next 24 hours is forecast to be 02:30 to 06:30 UK time (Wed 09 Dec), averaging 88 gCO2/kWh.",
+    "window": { "hours": 4, "from": "2026-12-09T02:30:00Z", "to": "2026-12-09T06:30:00Z", "avg_intensity": 88 }
+  }
+}</code></pre>
+        </div>
+
+        <div class="api-endpoint">
+            <h3><span class="api-method">GET</span> <span class="api-url">/data.json</span></h3>
+            <p class="api-description">Everything the Great Britain page uses in one file: the above, plus 24-hour, week and month averages, 7 days of price against carbon intensity, and notable records.</p>
+        </div>
+
+        <h2 class="section-title spaced" id="canada">Canada</h2>
+
+        <div class="api-endpoint">
+            <h3><span class="api-method">GET</span> <span class="api-url">/api/canada.json</span> <span class="api-url">/api/canada.csv</span></h3>
+            <p class="api-description">The latest snapshot for Ontario, Québec and Alberta: generation by fuel, demand, estimated carbon intensity and zero-carbon share, with each province's own timestamp. <code>stale: true</code> means that province's feed is down and the figures are the last ones received. Carbon intensity is estimated from the mix with the emission factors given in the file.</p>
+            <pre><code>{
+  "provinces": [
+    { "code": "QC", "name": "Québec", "as_of": "2026-12-08T17:30:00Z", "stale": false,
+      "generation_mw": 24610, "demand_mw": 26005, "intensity": 26, "zero_carbon_pc": 98.6,
+      "mix": { "hydro": 21581, "wind": 2689, "solar": 7, "other": 333 } }
+  ],
+  "totals": { "generation_mw": 55867, "intensity": 121, "zero_carbon_pc": 78.1 }
+}</code></pre>
+        </div>
+
+        <div class="api-endpoint">
+            <h3><span class="api-method">GET</span> <span class="api-url">/canada.json</span></h3>
+            <p class="api-description">The above plus up to 7 days of history per province, as used by the Canada page.</p>
+        </div>
+    </main>
+
+    <footer class="content-wrapper" style="margin-top: 40px; margin-bottom: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 14px; line-height: 1.6;">
+        <h4 style="color: #334155; margin-bottom: 8px;">Data Attribution &amp; Licences</h4>
+        <p style="margin-top: 0; margin-bottom: 16px;">
+            These files are derived from other organisations' open data. If you reuse them, credit the original sources and follow their terms:
+            <a href="https://bmrs.elexon.co.uk/" rel="noopener" target="_blank">Elexon BMRS</a>,
+            the <a href="https://www.neso.energy/data-portal" rel="noopener" target="_blank">National Energy System Operator (NESO)</a>,
+            the <a href="https://carbonintensity.org.uk/" rel="noopener" target="_blank">Carbon Intensity API</a> (CC BY 4.0),
+            <a href="https://www.solar.sheffield.ac.uk/pvlive/" rel="noopener" target="_blank">Sheffield Solar PV_Live</a>,
+            the <a href="https://www.ieso.ca/en/Terms-of-Use" rel="noopener" target="_blank">IESO</a>,
+            <a href="https://donnees.hydroquebec.com/" rel="noopener" target="_blank">Hydro-Québec</a> (CC BY-NC 4.0, so Québec figures are for non-commercial use)
+            and the <a href="https://www.aeso.ca/" rel="noopener" target="_blank">AESO</a>.
+        </p>
+
+        <h4 style="color: #334155; margin-bottom: 8px;">Disclaimer & Terms of Use</h4>
+        <p style="margin-top: 0;">
+            This unofficial API is provided "as is" without any warranties of any kind. 
+            We do not guarantee 100% uptime, real-time precision, or data accuracy. 
+            <strong>Please do not use this API for financial trading, life-critical systems, or mission-critical automated grid hardware.</strong> 
+            By using these endpoints, you acknowledge these risks and agree that we are not liable for any issues arising from their use.
+        </p>
+    </footer>
+</body>
+</html>

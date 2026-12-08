@@ -1,0 +1,72 @@
+name: Update data and publish
+
+# GitHub Pages hosting: every run fetches fresh open data and publishes site/ (and only site/).
+# Records and Canada's history carry over by reading the previous files back from the live site.
+on:
+  schedule:
+    # GitHub runs scheduled workflows on a best-effort basis: expect every 5–15 minutes in practice.
+    - cron: "*/5 * * * *"
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Test
+        if: github.event_name != 'schedule'
+        run: |
+          pip install -r requirements-dev.txt
+          pytest -q
+
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Restore the previous data from the live site
+        env:
+          BASE_URL: ${{ vars.SITE_URL || steps.pages.outputs.base_url }}
+        run: |
+          for f in data.json canada.json; do
+            if curl -fsS --max-time 20 "${BASE_URL%/}/$f?t=$(date +%s)" -o "site/$f" && python3 -m json.tool "site/$f" > /dev/null; then
+              echo "restored $f"
+            else
+              rm -f "site/$f"
+              echo "no previous $f (first run, or the site is down)"
+            fi
+          done
+
+      - name: Fetch open data
+        run: python3 fetch_data.py
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,69 +1,86 @@
-# National Grid Dashboard
+# GB Grid Live
 
-A fast, static dashboard providing real-time and historical generation data for the UK National Grid. Inspired by [iamkate.com](https://grid.iamkate.com), with accurate historic aggregation and discrete interconnector flows.
+A fast, static dashboard of live electricity data for **Great Britain** and **Canada** (Ontario, Québec and Alberta), built entirely from open data and republished as open data.
 
-## Features
-- **Real-Time Data**: Live breakdown of the current GB electricity generation mix.
-- **Key Metrics**: Quick stats for Zero Carbon generation, Carbon Intensity, Grid Cost, Frequency, Grid Demand, and Grid Generation.
-- **Visualisations**: High-level and detailed generation pie/doughnut charts, a Sankey diagram showing energy flow, and a continuous 7-day Carbon vs Cost line chart.
-- **Historic Averages**: Easy switching between 24h, Week, and Month historic generation averages.
-- **Interconnectors**: Deep dive into individual interconnector "Health" showing specific current import/export levels.
+## What it shows
 
-## Architecture
+**Great Britain** (`site/index.html`)
+- Generation by source and type, including local (embedded) wind and solar, demand, frequency, wholesale price and carbon intensity.
+- The last 24 hours, half-hourly, as a stacked chart.
+- NESO's 48-hour carbon intensity forecast, with the lowest-carbon 1, 2 and 4-hour windows (used for the EV charging planner).
+- Carbon intensity for the 14 distribution network regions.
+- Energy flow (Sankey), 7 days of price against carbon intensity, interconnector flows, 24h/week/month averages and notable records.
 
-This project is designed to be extremely lightweight, utilizing a headless static architecture.
-- **Frontend**: Vanilla HTML (`index.html`), CSS (`style.css`), JavaScript (`app.js`), driven by [Plotly.js](https://plotly.com/javascript/) for interactive charts and graphs.
-- **Data aggregation**: A Python script (`fetch_data.py`) queries the Elexon BMRS, National Energy System Operator (NESO) carbon intensity, and generation pricing APIs. It aggregates and buckets the feeds into accurate snapshot figures and computes historical averages (24h, Week, Month) saving them to `data.json`.
+**Canada** (`site/canada.html`)
+- Generation by fuel, demand, zero-carbon share and estimated carbon intensity for each province, plus combined totals.
+- Up to 7 days of history per province.
 
-## Local Development
+**Open data** (`site/api-docs.html`): every figure as static JSON and CSV under `/api/`, listed in `/api/index.json`.
 
-1. Start a local Python server to avoid CORS issues:
-   ```bash
-   python3 -m http.server 8080
-   ```
-2. In a separate terminal, fetch the initial data payload:
-   ```bash
-   python3 fetch_data.py
-   ```
-3. Open http://localhost:8080 in your browser.
+## Sources
 
-## Deployment Setup (Ubuntu + Caddy)
+| Region | Source | What | Terms |
+| --- | --- | --- | --- |
+| GB | [Elexon BMRS](https://bmrs.elexon.co.uk/) | Generation (FUELINST), demand (INDO), price, frequency | [BMRS licence](https://www.elexon.co.uk/bsc/data/balancing-mechanism-reporting-agent/copyright-licence-bmrs-data/) |
+| GB | [Carbon Intensity API](https://carbonintensity.org.uk/) | National, regional and forecast intensity | CC BY 4.0 |
+| GB | [NESO Data Portal](https://www.neso.energy/data-portal) | Embedded wind | [NESO Open Licence](https://www.neso.energy/data-portal/neso-open-licence) |
+| GB | [Sheffield Solar PV_Live](https://www.solar.sheffield.ac.uk/pvlive/) | Solar generation | |
+| ON | [IESO public reports](https://www.ieso.ca/en/Power-Data) | Generator output by fuel, demand | [Terms](https://www.ieso.ca/en/Terms-of-Use) |
+| QC | [Hydro-Québec open data](https://donnees.hydroquebec.com/) | Production by source, demand | CC BY-NC 4.0 |
+| AB | [AESO Current Supply Demand](http://ets.aeso.ca/) | Generation by fuel, interchange, demand | [Terms](https://www.aeso.ca/legal/) |
 
-This dashboard is designed to be hosted via a git-pull deployment methodology rather than regenerating locally.
+Canadian operators don't publish carbon intensity, so it's estimated from the mix with IPCC AR5 lifecycle emission factors (see `gridlive/common.py`).
 
-### 1. Server Configuration (Caddy)
+## How it works
 
-If you are using `xcaddy` / Caddy Server, configure your `Caddyfile` for the static website:
-
-```caddyfile
-grid.example.co.uk {
-    root * /opt/gb-grid-live
-    file_server
-}
 ```
-Reload Caddy:
-```bash
-sudo caddy reload --config /etc/caddy/Caddyfile
+fetch_data.py           entry point: fetches the feeds and writes site/data.json, site/canada.json and site/api/*
+gridlive/common.py      safe fetching (HTTPS only, size and time limits), atomic writes, emission factors
+gridlive/gb.py          GB feeds → published data (pure functions over decoded responses)
+gridlive/canada.py      Canadian feeds → published data
+site/                   the whole public website: HTML, CSS, JS (Plotly from its CDN, with an integrity hash)
+tests/                  pytest, against real responses saved in tests/fixtures/
 ```
 
-### 2. Update Automation (Cron)
+Only `site/` is ever published. The fetcher uses the Python standard library alone.
 
-Set up a cron job on the Ubuntu server so that fresh grid data is downloaded every 5 minutes.
+## Local development
 
 ```bash
-crontab -e
-```
-Add the following line (adjusting paths to match your deployment directory):
-
-```cron
-*/5 * * * * cd /opt/gb-grid-live && python3 fetch_data.py > /dev/null 2>&1
+python3 fetch_data.py            # fetch live data into site/
+python3 scripts/serve.py         # http://localhost:8097
 ```
 
-### 3. GitHub Actions Continuous Deployment
+```bash
+pip install -r requirements-dev.txt
+pytest -q && ruff check .
+```
 
-The `.github/workflows/deploy.yml` action will securely connect to the server and pull the latest UI code via Git over SSH whenever a change is merged into `main`.
+## Deployment: GitHub Pages and Actions
 
-On your **GitHub Repository Settings > Secrets and variables > Actions**, add the following Repository Secrets:
-- `SERVER_HOST`: The IP or domain of your Ubuntu server.
-- `SERVER_USERNAME`: The user to SSH as (e.g., `ubuntu`).
-- `SERVER_SSH_KEY`: The private Ed25519 or RSA SSH key to authenticate.
+`.github/workflows/pages.yml` runs every 5 minutes (GitHub runs schedules on a best-effort basis, so expect 5 to 15), and on every push to `master`. It reads the previous `data.json` and `canada.json` back from the live site (so records and Canada's history carry over), fetches fresh data, and publishes `site/` to GitHub Pages.
+
+One-off setup:
+
+1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+2. For a custom domain, add it under **Settings → Pages → Custom domain**, point a `CNAME` record at `<owner>.github.io`, and tick **Enforce HTTPS**. Then set the repository variable `SITE_URL` (**Settings → Secrets and variables → Actions → Variables**) to `https://your.domain` (no trailing slash).
+3. Run **Actions → Update data and publish → Run workflow** once.
+
+Things to know:
+- GitHub Pages from a private repository needs a paid plan, and a schedule this frequent uses about 17,000 Actions minutes a month (two short jobs, each billed as a whole minute, about 8,600 times), which only public repositories get free. Make the repository public, or reduce the schedule.
+- GitHub turns off scheduled workflows in public repositories after 60 days without commits; re-enable it from the Actions tab if that happens.
+- Pages can't send custom HTTP headers, so the Content-Security-Policy is a `<meta>` tag in each page. Pages already allows cross-origin requests to every file.
+
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request and push: tests and lint on Python 3.10 and 3.13, a JavaScript syntax check, and three jobs that warn without blocking: **secrets** (gitleaks), **sast** (bandit and zizmor, for the workflows) and **vulnerabilities** (pip-audit).
+
+`.github/workflows/monitor.yml` checks the live site hourly once `SITE_URL` is set: pages load, data is fresh, and nothing outside `site/` is served. A failed run emails you.
+
+## Working with Claude
+
+Issues labelled `ai-ready` are picked up by a scheduled Claude Code agent that implements them and opens a pull request for review. A weekly security audit opens draft pull requests labelled `security-audit`. See `CLAUDE.md` for the conventions both follow.
+
+## Disclaimer
+
+Unofficial. Figures are provided as-is with no guarantee of accuracy or availability; don't use them for trading or anything safety-critical.
