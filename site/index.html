@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.plot.ly; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Great Britain Electricity Grid - Live Updates</title>
+    <meta name="description" content="Live Great Britain electricity generation, demand, price, carbon intensity, a 48-hour carbon forecast and regional intensity, from open data.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2310b981' d='M17 8C8 10 5.9 16.17 5.9 21.5C5.9 16.17 6 10 10 6C14 2 20 2 22 2C22 5 21 11 17 8Z'/></svg>">
+</head>
+<body>
+    <header class="site-header">
+        <div class="content-wrapper header-content">
+            <div class="logo"><a href="index.html">GB Grid Live</a></div>
+            <nav class="site-nav" aria-label="Main">
+                <a href="index.html" aria-current="page">Great Britain</a>
+                <a href="canada.html">Canada</a>
+                <a href="api-docs.html">Open data &amp; API</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="content-wrapper main-layout">
+        <div class="top-story">
+            <h1 class="headline">Current Electricity Generation Mix</h1>
+            <p class="updated-time">
+                Last updated: <span id="time-val">Loading…</span>
+                <span class="countdown-wrapper">(next update in <span id="countdown-val">--:--</span>)</span>
+            </p>
+
+            <div class="key-metrics">
+                <div class="metric-card theme-generation">
+                    <h2>Zero Carbon <span class="tooltip-icon" tabindex="0">ℹ<span class="tooltip-text">Share of electricity from wind, solar, hydro and nuclear.</span></span></h2>
+                    <div class="value"><span id="zero-val">--</span>%</div>
+                </div>
+                <div class="metric-card theme-brand">
+                    <h2>Frequency <span class="tooltip-icon" tabindex="0">ℹ<span class="tooltip-text">The grid's heartbeat. It must stay close to 50 Hz: above means too much generation, below means too much demand.</span></span></h2>
+                    <div class="value"><span id="freq-val">--</span> Hz</div>
+                </div>
+                <div class="metric-card theme-brand">
+                    <h2>Demand <span class="tooltip-icon" tabindex="0">ℹ<span class="tooltip-text">Electricity Great Britain is using: demand on the transmission network (Elexon) plus what local wind and solar supply directly.</span></span></h2>
+                    <div class="value"><span id="demand-val">--</span> GW</div>
+                </div>
+                <div class="metric-card theme-generation">
+                    <h2>Generation <span class="tooltip-icon" tabindex="0">ℹ<span class="tooltip-text">Total generation including local wind and solar, net of interconnector exports.</span></span></h2>
+                    <div class="value"><span id="gen-val">--</span> GW</div>
+                </div>
+                <div class="metric-card theme-emissions">
+                    <h2>Emissions <span class="tooltip-icon" tabindex="0">ℹ<span class="tooltip-text">Carbon intensity of electricity now, in grams of CO2 per kilowatt-hour (NESO Carbon Intensity API).</span></span></h2>
+                    <div class="value"><span id="emi-val">--</span> g/kWh</div>
+                </div>
+                <div class="metric-card theme-price">
+                    <h2>Price <span class="tooltip-icon" tabindex="0">ℹ<span class="tooltip-text">Latest wholesale price from the APX market index, in £ per megawatt-hour.</span></span></h2>
+                    <div class="value">£<span id="price-val">--</span> /MWh</div>
+                </div>
+            </div>
+            <p class="muted" id="demand-note"></p>
+        </div>
+
+        <div class="grid-layout">
+            <div class="main-content">
+                <div class="tabs" role="tablist">
+                    <button class="tab-button active" role="tab" aria-selected="true" data-tab-group="main" data-tab="bars-view">Generation</button>
+                    <button class="tab-button" role="tab" aria-selected="false" data-tab-group="main" data-tab="timeline-view">Last 24 hours</button>
+                    <button class="tab-button" role="tab" aria-selected="false" data-tab-group="main" data-tab="forecast-view">Carbon forecast</button>
+                    <button class="tab-button" role="tab" aria-selected="false" data-tab-group="main" data-tab="regional-view">Regions</button>
+                    <button class="tab-button" role="tab" aria-selected="false" data-tab-group="main" data-tab="sankey-view">Flows &amp; prices</button>
+                    <button class="tab-button" role="tab" aria-selected="false" data-tab-group="main" data-tab="insights-view">Should I…?</button>
+                </div>
+
+                <div data-tab-group="main" data-tab-panel="bars-view">
+                    <section class="breakdown-section">
+                        <h2 class="section-title">Generation by Type</h2>
+                        <div class="bars-container" id="type-bars-container"></div>
+                    </section>
+                    <section class="breakdown-section spaced">
+                        <h2 class="section-title">Generation by Source</h2>
+                        <div class="bars-container" id="bars-container"></div>
+                    </section>
+                </div>
+
+                <div data-tab-group="main" data-tab-panel="timeline-view" hidden>
+                    <section class="breakdown-section">
+                        <h2 class="section-title">Generation, Last 24 Hours</h2>
+                        <p class="muted">Half-hourly averages, including local wind and solar. Exports and pumping aren't shown.</p>
+                        <div id="timeline-container" class="chart chart-tall"></div>
+                    </section>
+                </div>
+
+                <div data-tab-group="main" data-tab-panel="forecast-view" hidden>
+                    <section class="breakdown-section">
+                        <h2 class="section-title">Carbon Intensity, Next 48 Hours</h2>
+                        <p class="muted">NESO's forecast for each half-hour. The shaded band is the lowest-carbon 4-hour window in the next 24 hours.</p>
+                        <div id="forecast-container" class="chart"></div>
+                        <div id="best-windows" class="key-metrics key-metrics-compact"></div>
+                    </section>
+                </div>
+
+                <div data-tab-group="main" data-tab-panel="regional-view" hidden>
+                    <section class="breakdown-section">
+                        <h2 class="section-title">Carbon Intensity by Region</h2>
+                        <p class="muted">For the current half-hour, by distribution network region, cleanest first. Hover a bar for its generation mix.</p>
+                        <p class="muted" id="regional-nations"></p>
+                        <div class="bars-container" id="regional-container"></div>
+                    </section>
+                </div>
+
+                <div data-tab-group="main" data-tab-panel="sankey-view" hidden>
+                    <section class="breakdown-section">
+                        <h2 class="section-title">Energy Flow</h2>
+                        <div id="sankey-container" class="chart chart-tall"></div>
+                    </section>
+                    <section class="breakdown-section spaced">
+                        <h2 class="section-title">Cost vs. Carbon Intensity (Past 7 Days)</h2>
+                        <div id="scatter-container" class="chart"></div>
+                    </section>
+                    <section class="breakdown-section spaced">
+                        <h2 class="section-title">Interconnectors</h2>
+                        <div id="interconnector-container"></div>
+                    </section>
+                </div>
+
+                <div data-tab-group="main" data-tab-panel="insights-view" hidden>
+                    <section class="breakdown-section">
+                        <h2 class="section-title">"Should I…?" Advisor</h2>
+                        <p class="muted">Recommendations from live carbon intensity, price and NESO's 48-hour carbon forecast.</p>
+                        <div id="advisor-container" class="stack"></div>
+                    </section>
+                </div>
+
+                <section class="side-content spaced">
+                    <h2 class="section-title">Historic Averages</h2>
+                    <div class="tabs" role="tablist">
+                        <button class="tab-button active" role="tab" aria-selected="true" data-tab-group="historic" data-tab="past_day_average">24h</button>
+                        <button class="tab-button" role="tab" aria-selected="false" data-tab-group="historic" data-tab="past_week_average">Week</button>
+                        <button class="tab-button" role="tab" aria-selected="false" data-tab-group="historic" data-tab="past_month_average">Month</button>
+                    </div>
+                    <div class="bars-container" id="past-bars-container"></div>
+                </section>
+            </div>
+
+            <section class="side-content">
+                <h2 class="section-title">About</h2>
+                <div class="about-box">
+                    <p>Live figures for the Great Britain electricity system, refreshed every five minutes from open data.</p>
+                    <p>The <strong>National Grid</strong> is the high-voltage transmission network across Great Britain. The National Energy System Operator (NESO) balances supply and demand second by second, connecting wind farms, nuclear and gas plants to local distribution networks.</p>
+                    <p>Figures come from Elexon BMRS, NESO and its Carbon Intensity API, and Sheffield Solar PV_Live. Everything shown here is also available as <a href="api-docs.html">JSON and CSV</a>.</p>
+                </div>
+
+                <h2 class="section-title spaced">Notable Grid Records</h2>
+                <div class="about-box">
+                    <ul id="notable-records-list" class="records"><li>Loading records…</li></ul>
+                </div>
+            </section>
+        </div>
+
+        <section class="references-section">
+            <h2 class="section-title">Educational Resources &amp; References</h2>
+            <div class="references-grid">
+                <div>
+                    <h3>Policy &amp; Climate Goals</h3>
+                    <ul>
+                        <li><a href="https://www.theccc.org.uk/" rel="noopener" target="_blank">Climate Change Committee (CCC)</a>: independent advice on the UK's path to Net Zero.</li>
+                        <li><a href="https://www.gov.uk/government/publications/clean-power-2030-action-plan" rel="noopener" target="_blank">Clean Power 2030 Action Plan</a>: the government's plan for a clean electricity system by 2030.</li>
+                        <li><a href="https://www.ofgem.gov.uk/" rel="noopener" target="_blank">Ofgem</a>: the energy regulator for Great Britain.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Grid Infrastructure &amp; Data</h3>
+                    <ul>
+                        <li><a href="https://www.neso.energy/" rel="noopener" target="_blank">National Energy System Operator (NESO)</a>: runs the GB electricity system in real time.</li>
+                        <li><a href="https://carbonintensity.org.uk/" rel="noopener" target="_blank">Carbon Intensity API</a>: national and regional carbon intensity and forecasts.</li>
+                        <li><a href="https://bmrs.elexon.co.uk/" rel="noopener" target="_blank">Elexon Insights Solution</a>: generation, demand, prices and frequency.</li>
+                        <li><a href="https://www.solar.sheffield.ac.uk/pvlive/" rel="noopener" target="_blank">Sheffield Solar PV_Live</a>: national solar generation estimates.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="content-wrapper">
+            <p>Data from <a href="https://bmrs.elexon.co.uk/" rel="noopener" target="_blank">Elexon</a>, <a href="https://www.neso.energy/" rel="noopener" target="_blank">NESO</a>, <a href="https://carbonintensity.org.uk/" rel="noopener" target="_blank">Carbon Intensity API</a> and <a href="https://www.solar.sheffield.ac.uk/pvlive/" rel="noopener" target="_blank">Sheffield Solar</a>. <a href="api-docs.html">Reuse it</a>.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.plot.ly/plotly-2.32.0.min.js" integrity="sha384-7TVmlZWH60iKX5Uk7lSvQhjtcgw2tkFjuwLcXoRSR4zXTyWFJRm9aPAguMh7CIra" crossorigin="anonymous"></script>
+    <script src="js/common.js"></script>
+    <script src="js/gb.js"></script>
+</body>
+</html>

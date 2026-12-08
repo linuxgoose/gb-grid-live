@@ -1,0 +1,21 @@
+name: Feature or improvement
+description: Something new for the dashboards or the open data
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: What should change, and who it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Data source
+      description: Which open data feed (link), if it needs a new one. It must need no key and allow republishing.
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How we'll know it works.

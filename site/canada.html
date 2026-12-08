@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.plot.ly; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canada Electricity Grid - Live Updates</title>
+    <meta name="description" content="Live electricity generation, demand and estimated carbon intensity for Ontario, Québec and Alberta, from the system operators' open data.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2310b981' d='M17 8C8 10 5.9 16.17 5.9 21.5C5.9 16.17 6 10 10 6C14 2 20 2 22 2C22 5 21 11 17 8Z'/></svg>">
+</head>
+<body>
+    <header class="site-header">
+        <div class="content-wrapper header-content">
+            <div class="logo"><a href="index.html">GB Grid Live</a></div>
+            <nav class="site-nav" aria-label="Main">
+                <a href="index.html">Great Britain</a>
+                <a href="canada.html" aria-current="page">Canada</a>
+                <a href="api-docs.html">Open data &amp; API</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="content-wrapper main-layout">
+        <div class="top-story">
+            <h1 class="headline">Canada: Live Electricity by Province</h1>
+            <p class="updated-time">
+                Last updated: <span id="time-val">Loading…</span>
+                <span class="countdown-wrapper">(next update in <span id="countdown-val">--:--</span>)</span>
+            </p>
+            <p class="muted">Ontario, Québec and Alberta together generate most of Canada's electricity. The totals below cover all three.</p>
+
+            <div class="key-metrics">
+                <div class="metric-card theme-generation">
+                    <h2>Zero Carbon</h2>
+                    <div class="value"><span id="ca-zero">--</span>%</div>
+                </div>
+                <div class="metric-card theme-generation">
+                    <h2>Generation</h2>
+                    <div class="value"><span id="ca-gen">--</span> GW</div>
+                </div>
+                <div class="metric-card theme-brand">
+                    <h2>Demand</h2>
+                    <div class="value"><span id="ca-demand">--</span> GW</div>
+                </div>
+                <div class="metric-card theme-emissions">
+                    <h2>Emissions (est.) <span class="tooltip-icon" tabindex="0">ℹ<span class="tooltip-text">Estimated from each province's generation mix with lifecycle emission factors (IPCC AR5 medians). The operators don't publish carbon intensity themselves.</span></span></h2>
+                    <div class="value"><span id="ca-emi">--</span> g/kWh</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="province-cards" class="province-grid"></div>
+
+        <section class="breakdown-section spaced">
+            <h2 class="section-title">Estimated Carbon Intensity Over Time</h2>
+            <p class="muted">Ontario and Québec report hourly, Alberta every few minutes. Last 7 days.</p>
+            <div id="history-container" class="chart"></div>
+        </section>
+
+        <section class="breakdown-section spaced">
+            <h2 class="section-title">Generation Over Time</h2>
+            <div class="tabs" role="tablist" id="history-tabs"></div>
+            <div id="mix-history-container" class="chart chart-tall"></div>
+        </section>
+
+        <div class="grid-layout spaced">
+            <section>
+                <h2 class="section-title">About the Data</h2>
+                <div class="about-box">
+                    <p><strong>Ontario</strong>: the IESO's hourly output of every generator, grouped by fuel, with 5-minute Ontario demand. IESO reports use Eastern Standard Time all year.</p>
+                    <p><strong>Québec</strong>: Hydro-Québec's hourly production by source and 15-minute demand (open data, CC BY-NC 4.0). Production is published with a delay of a few hours.</p>
+                    <p><strong>Alberta</strong>: the AESO Current Supply Demand report, which lists net generation by fuel and flows to British Columbia, Montana and Saskatchewan. Cogeneration, combined cycle, simple cycle and gas-fired steam are shown together as gas.</p>
+                    <p>Carbon intensity is estimated from generation by fuel using lifecycle emission factors (<span id="factors"></span>). Imports aren't included.</p>
+                </div>
+            </section>
+            <section>
+                <h2 class="section-title">Other Provinces and Territories</h2>
+                <div class="about-box">
+                    <p>Live generation data isn't published as open data for:</p>
+                    <p id="not-published" class="muted"></p>
+                </div>
+            </section>
+        </div>
+
+        <section class="references-section">
+            <h2 class="section-title">Sources &amp; Further Reading</h2>
+            <div class="references-grid">
+                <div>
+                    <h3>System Operators</h3>
+                    <ul>
+                        <li><a href="https://www.ieso.ca/en/Power-Data" rel="noopener" target="_blank">IESO Power Data</a>: Ontario's independent electricity system operator.</li>
+                        <li><a href="https://donnees.hydroquebec.com/" rel="noopener" target="_blank">Hydro-Québec open data</a>: production and demand in Québec.</li>
+                        <li><a href="https://www.aeso.ca/" rel="noopener" target="_blank">AESO</a>: the Alberta Electric System Operator.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Context</h3>
+                    <ul>
+                        <li><a href="https://www.cer-rec.gc.ca/en/data-analysis/energy-markets/provincial-territorial-energy-profiles/" rel="noopener" target="_blank">Canada Energy Regulator: provincial energy profiles</a>.</li>
+                        <li><a href="https://www.canada.ca/en/environment-climate-change/services/climate-change/clean-electricity-regulations.html" rel="noopener" target="_blank">Clean Electricity Regulations</a>: Canada's path to a net-zero grid by 2050.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="content-wrapper">
+            <p>Data from the <a href="https://www.ieso.ca/" rel="noopener" target="_blank">IESO</a>, <a href="https://donnees.hydroquebec.com/" rel="noopener" target="_blank">Hydro-Québec</a> (CC BY-NC 4.0) and the <a href="https://www.aeso.ca/" rel="noopener" target="_blank">AESO</a>. <a href="api-docs.html#canada">Reuse it</a>.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.plot.ly/plotly-2.32.0.min.js" integrity="sha384-7TVmlZWH60iKX5Uk7lSvQhjtcgw2tkFjuwLcXoRSR4zXTyWFJRm9aPAguMh7CIra" crossorigin="anonymous"></script>
+    <script src="js/common.js"></script>
+    <script src="js/canada.js"></script>
+</body>
+</html>
