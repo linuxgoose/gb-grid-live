@@ -21,12 +21,13 @@ done
 check_age() { # path, max minutes, JSON field holding an ISO time
   local body age
   body=$(curl -sf --max-time 20 "$url$1") || { echo "::error::couldn't fetch $1"; fail=1; return; }
+  # Pass the body on stdin: Linux caps a single argument at 128 KB and canada.json outgrows that.
   age=$(python3 -c '
 import json, sys
 from datetime import datetime, timezone
-t = json.loads(sys.argv[1]).get(sys.argv[2])
+t = json.load(sys.stdin).get(sys.argv[1])
 print(int((datetime.now(timezone.utc) - datetime.fromisoformat(t.replace("Z", "+00:00"))).total_seconds() // 60) if t else 99999)
-' "$body" "$3")
+' "$3" <<<"$body")
   if [ "$age" -gt "$2" ]; then
     echo "::error::$1 is $age minutes old (limit $2). Is the \"Update data and publish\" workflow running?"
     fail=1
